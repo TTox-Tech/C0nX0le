@@ -1,0 +1,92 @@
+# ==============================================================================
+# C0nX0le by TTox.Tech — Public Open-Source .gitignore
+# Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech
+# ==============================================================================
+
+# --- Gradle & Build Outputs ---------------------------------------------------
+.gradle/
+.build-outputs/
+build/
+app/build/
+*/build/
+.kotlin/
+.cxx/
+captures/
+out/
+*.apk
+!releases/*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.ear
+*.war
+
+# --- ProGuard / R8 & Mapping Outputs ------------------------------------------
+mapping.txt
+seeds.txt
+usage.txt
+configuration.txt
+proguard/
+
+# --- Android Studio / IntelliJ / VS Code / Editors ----------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.vscode/
+.settings/
+.classpath
+.project
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+
+# --- Local Machine Config & Secrets (NEVER COMMIT) ----------------------------
+local.properties
+.env
+.env.*
+local.env
+*.local
+secrets.properties
+google-services.json
+
+# --- Signing Keystores & Certificates (NEVER COMMIT) --------------------------
+*.jks
+*.keystore
+*.keystore.*
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+
+# --- Python Cache (pc-bridge) -------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+
+# --- Logs, Heap Dumps, Profiling & OS Junk ------------------------------------
+*.log
+*.hprof
+*.trace
+hs_err_pid*
+replay_pid*
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Local Scratch & Non-Repository Artifacts ---------------------------------
+tmp/
+temp/
+*.tmp
+public/
+metadata.json
+.*studio*/

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech -->
+<resources>
+    <string name="app_name">C0nX0le</string>
+    <string name="app_tagline">Hardware-Aware Esports PC Gamepad</string>
+    <string name="publisher_name">TTox.Tech</string>
+    <string name="publisher_website">https://www.ttox.tech</string>
+    <string name="publisher_email">contact@ttox.tech</string>
+
+    <!-- Navigation -->
+    <string name="nav_hub">Hub</string>
+    <string name="nav_play">Gamepad</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_lab">Sensor Lab</string>
+    <string name="nav_about">TTox</string>
+
+    <!-- Session Notification -->
+    <string name="notification_channel_session">Active Gamepad Session</string>
+    <string name="notification_channel_session_desc">Keeps low-latency USB, Wi-Fi UDP, DSU, and Bluetooth HID input unthrottled while gaming.</string>
+    <string name="notification_session_title">C0nX0le Active</string>
+    <string name="notification_session_text">Streaming low-latency controller telemetry</string>
+
+    <!-- Compatibility States -->
+    <string name="status_supported">READY</string>
+    <string name="status_degraded">FALLBACK</string>
+    <string name="status_permission_needed">OPT-IN REQUIRED</string>
+    <string name="status_unsupported">NOT COMPATIBLE</string>
+
+    <!-- Prominent Disclosures -->
+    <string name="disclosure_bluetooth_title">Enable Bluetooth HID Gamepad</string>
+    <string name="disclosure_bluetooth_body">C0nX0le uses Bluetooth Connect and Scan (neverForLocation — zero location tracking) strictly to advertise your phone as a driverless HID hardware gamepad to your PC, Linux, macOS, or handheld.</string>
+    <string name="disclosure_mic_title">Enable Local Breath &amp; Voice Assist</string>
+    <string name="disclosure_mic_body">C0nX0le processes microphone airflow amplitude (RMS) and acoustic triggers 100% locally in real-time memory for QuadStick-style breath switches and voice macros. Zero audio is ever recorded, stored, or sent over the network.</string>
+    <string name="disclosure_camera_title">Enable Local Head-Track Freelook</string>
+    <string name="disclosure_camera_body">C0nX0le uses your front camera 100% on-device to estimate head pitch/yaw for simulation cockpit freelook and blink-dwell accessibility. Zero video or images are ever saved or transmitted.</string>
+</resources>

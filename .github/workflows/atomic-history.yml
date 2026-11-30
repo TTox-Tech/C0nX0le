@@ -1,0 +1,66 @@
+name: C0nX0le Atomic History
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_mode:
+        description: 'Rewrite main with 17 atomic commits OR open a clean PR branch'
+        required: true
+        default: 'replace-main'
+        type: choice
+        options:
+          - replace-main
+          - pr-branch
+      author_name:
+        description: 'Git commit author name'
+        required: false
+        default: 'TTox.Tech'
+        type: string
+      author_email:
+        description: 'Git commit author email'
+        required: false
+        default: 'contact@ttox.tech'
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-atomic-commits:
+    name: Split Snapshot into Nuclear Atomic Commits
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout Snapshot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Clean 17-Commit Atomic History
+        run: |
+          set -euo pipefail
+          AUTHOR_NAME="${{ inputs.author_name }}"
+          AUTHOR_EMAIL="${{ inputs.author_email }}"
+          OUT_DIR="/tmp/c0nx0le-atomic-out"
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          rm -rf "$OUT_DIR"
+          git config --global user.name "$AUTHOR_NAME"
+          git config --global user.email "$AUTHOR_EMAIL"
+
+          bash scripts/build_atomic_git_history.sh "$OUT_DIR" "$REPO_URL"
+
+          cd "$OUT_DIR"
+          if [ "${{ inputs.target_mode }}" = "replace-main" ]; then
+            git push --force origin main
+            git push --force origin v1.2.0
+            echo "Successfully replaced main with 17 atomic commits and pushed tag v1.2.0."
+          else
+            BRANCH="chore/atomic-history-v1.2.0"
+            git checkout -b "$BRANCH"
+            git push --force origin "$BRANCH"
+            echo "Pushed 17 atomic commits to branch $BRANCH."
+          fi

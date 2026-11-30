@@ -1,0 +1,118 @@
+name: C0nX0le Auto-Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/build.gradle.kts'
+      - 'releases/*.apk'
+      - 'CHANGELOG.md'
+      - '.github/workflows/release.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Mark release as pre-release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: c0nx0le-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read Version Metadata
+        id: meta
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -n 1)
+          if [ -z "$VERSION_NAME" ]; then
+            echo "ERROR: Could not parse versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          TAG="v${VERSION_NAME}"
+          APK_PATH="releases/C0nX0le-v${VERSION_NAME}.apk"
+          if [ -f "$APK_PATH" ]; then
+            APK_EXISTS="true"
+          else
+            APK_EXISTS="false"
+          fi
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk_path=${APK_PATH}" >> "$GITHUB_OUTPUT"
+          echo "apk_exists=${APK_EXISTS}" >> "$GITHUB_OUTPUT"
+          echo "Detected C0nX0le ${TAG} (versionCode ${VERSION_CODE}, prebuilt APK: ${APK_EXISTS})"
+
+      - name: Check Existing Release
+        id: check
+        run: |
+          if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.meta.outputs.tag }} already exists. Skipping duplicate release creation."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Fallback Debug APK (Only if Prebuilt Release APK Missing)
+        if: steps.check.outputs.exists == 'false' && steps.meta.outputs.apk_exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle for Fallback Build
+        if: steps.check.outputs.exists == 'false' && steps.meta.outputs.apk_exists == 'false'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Assemble Fallback APK
+        if: steps.check.outputs.exists == 'false' && steps.meta.outputs.apk_exists == 'false'
+        run: |
+          gradle :app:assembleDebug --no-daemon
+          mkdir -p releases
+          cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.meta.outputs.apk_path }}"
+
+      - name: Extract Release Notes & Compute Checksums
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          python3 scripts/generate_release_notes.py \
+            "${{ steps.meta.outputs.version_name }}" \
+            "${{ steps.meta.outputs.version_code }}" \
+            "${{ steps.meta.outputs.apk_path }}"
+
+      - name: Create Official GitHub Release
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          PRERELEASE_FLAG=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "${{ steps.meta.outputs.tag }}" \
+            "${{ steps.meta.outputs.apk_path }}" \
+            "pc-bridge/c0nx0le_bridge.py" \
+            "SHA256SUMS.txt" \
+            --title "C0nX0le ${{ steps.meta.outputs.tag }}" \
+            --notes-file release_notes.md \
+            --target "${{ github.sha }}" \
+            --latest \
+            $PRERELEASE_FLAG
