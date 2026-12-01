@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ControllerSkin(val displayName: String, val badge: String) {
-    TACTICAL_CARBON("Tactical Carbon", "CARBON"),
+    TACTICAL_CARBON("Graphite Volt", "C0NX0LE"),
     XBOX_VELOCITY("X-Style Velocity", "X-INPUT"),
     PLAYSTATION_PULSE("P-Style Pulse", "DUALSENSE"),
     OLED_STEALTH("OLED Stealth", "OLED"),
