@@ -51,15 +51,18 @@ jobs:
           git config --global user.name "$AUTHOR_NAME"
           git config --global user.email "$AUTHOR_EMAIL"
 
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+          TAG_NAME="v${VERSION_NAME}"
+
           bash scripts/build_atomic_git_history.sh "$OUT_DIR" "$REPO_URL"
 
           cd "$OUT_DIR"
           if [ "${{ inputs.target_mode }}" = "replace-main" ]; then
             git push --force origin main
-            git push --force origin v1.2.0
-            echo "Successfully replaced main with 17 atomic commits and pushed tag v1.2.0."
+            git push --force origin "${TAG_NAME}"
+            echo "Successfully replaced main with 17 atomic commits and pushed tag ${TAG_NAME}."
           else
-            BRANCH="chore/atomic-history-v1.2.0"
+            BRANCH="chore/atomic-history-${TAG_NAME}"
             git checkout -b "$BRANCH"
             git push --force origin "$BRANCH"
             echo "Pushed 17 atomic commits to branch $BRANCH."

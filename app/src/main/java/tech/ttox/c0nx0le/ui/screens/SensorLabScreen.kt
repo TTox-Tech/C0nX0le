@@ -1,6 +1,6 @@
 /*
  * Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech
- * C0nX0le — 03 // Dual-Trace Oscilloscope, Haptic Bench & 48-Feature Hardware Compatibility Matrix
+ * C0nX0le — 03 // Fluid Responsive Dual-Trace Oscilloscope, Haptic Bench & 48-Feature Matrix
  */
 package tech.ttox.c0nx0le.ui.screens
 
@@ -8,11 +8,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import tech.ttox.c0nx0le.engine.TactileSignature
@@ -49,6 +52,7 @@ import tech.ttox.c0nx0le.model.FeatureDescriptor
 import tech.ttox.c0nx0le.model.FeatureDomain
 import tech.ttox.c0nx0le.model.FeatureEligibility
 import tech.ttox.c0nx0le.model.LayoutProfile
+import tech.ttox.c0nx0le.ui.components.AutoResizeText
 import tech.ttox.c0nx0le.ui.components.CarbonChassisBackdrop
 import tech.ttox.c0nx0le.ui.components.EsportsSurfaceCard
 import tech.ttox.c0nx0le.ui.components.FeatureCompatibilityCard
@@ -69,6 +73,12 @@ private enum class LabFilter(val label: String) {
     UNSUPPORTED("NOT COMPATIBLE")
 }
 
+private enum class PortraitLabPane(val label: String) {
+    LIVE_BENCH("LIVE BENCH"),
+    MATRIX("48 FEATURES & SENSORS")
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SensorLabScreen(viewModel: C0nX0leViewModel) {
     val report by viewModel.deviceReport.collectAsStateWithLifecycle()
@@ -83,8 +93,8 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
     var selectedDomain by remember { mutableStateOf<FeatureDomain?>(null) }
     var selectedCompat by remember { mutableStateOf(LabFilter.ALL) }
     var showInventoryTab by remember { mutableStateOf(false) }
+    var portraitPane by remember { mutableStateOf(PortraitLabPane.LIVE_BENCH) }
 
-    // Synchronized visual haptic test pulse
     var activeHapticLabel by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(activeHapticLabel) {
         if (activeHapticLabel != null) {
@@ -115,24 +125,15 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
     CarbonChassisBackdrop(textureAlpha = 0.14f) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val vp = rememberAdaptiveViewport(maxWidth, maxHeight)
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV),
-                horizontalArrangement = Arrangement.spacedBy(vp.paneGap)
-            ) {
-                // ── LEFT BENCH (42%): Dual-Trace Oscilloscope, Calibration & Synchronized LRA Bench ──
-                EsportsSurfaceCard(
-                    modifier = Modifier
-                        .weight(0.42f)
-                        .fillMaxHeight()
-                ) {
+
+            val liveBenchCard: @Composable (Modifier) -> Unit = { benchModifier ->
+                EsportsSurfaceCard(modifier = benchModifier) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(vp.cardPad),
-                        verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         SectionEyebrow(
                             index = "03",
@@ -148,15 +149,15 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(vp.paneGap * 0.8f)
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    "P ${"%+5.1f".format(dispPitch)}°  R ${"%+5.1f".format(dispRoll)}°  Y ${"%+5.1f".format(dispYaw)}°" +
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                AutoResizeText(
+                                    text = "P ${"%+5.1f".format(dispPitch)}°  R ${"%+5.1f".format(dispRoll)}°  Y ${"%+5.1f".format(dispYaw)}°" +
                                         if (liveSensors.horizonZeroed) "  [0°]" else "",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = if (anyGyroInverted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
+                                    minFontSize = 10.sp
                                 )
                                 TelemetrySparklineCanvas(
                                     primarySeries = filtGyro,
@@ -177,16 +178,16 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
                         }
 
                         if (liveSensors.calibratingGyro) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     "CALIBRATING IMU BIAS & HORIZON • ${(liveSensors.gyroCalibrationProgress * 100).toInt()}% (HOLD STILL)",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(5.dp)
+                                        .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp))
                                         .background(ext.recessedWell)
                                 ) {
@@ -200,9 +201,10 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
                             }
                         }
 
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             HardwareSegmentTab(
                                 label = "RE-CENTER 0°",
@@ -233,10 +235,10 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
                             )
                         }
 
-                        // Live Gyro & Tilt Steering Axis Inversion Bench
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             HardwareSegmentTab(
                                 label = "INV PITCH",
@@ -271,211 +273,277 @@ fun SensorLabScreen(viewModel: C0nX0leViewModel) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(ext.recessedWell)
-                                .border(0.8.dp, ext.bezelHairline, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 9.dp, vertical = 6.dp)
+                                .border(0.9.dp, ext.bezelHairline, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Text(
                                 "RTT ${"%.1f".format(telemetry.rttMs)}ms • ${telemetry.pollingHz}Hz • LUX ${"%.0f".format(liveSensors.ambientLux)} • HINGE ${"%.0f".format(liveSensors.hingeAngleDeg)}° • TAPS ${liveSensors.rearTapCount}",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
-                    // Synchronized LRA Volumetric Haptic Bench
-                    SectionEyebrow(
-                        index = "04",
-                        title = "LRA HAPTIC BENCH",
-                        trailing = {
-                            Text(
-                                text = activeHapticLabel ?: report.hapticTier.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (activeHapticLabel != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    )
-
-                    // Synchronized visual haptic waveform pulse meter
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(ext.recessedWell)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(hapticPulseBar)
-                                .fillMaxHeight()
-                                .background(MaterialTheme.colorScheme.primary)
+                        SectionEyebrow(
+                            index = "04",
+                            title = "LRA HAPTIC BENCH",
+                            trailing = {
+                                Text(
+                                    text = activeHapticLabel ?: report.hapticTier.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (activeHapticLabel != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         )
-                    }
 
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        HardwareSegmentTab("MICROSWITCH", activeHapticLabel == "MICROSWITCH", {
-                            activeHapticLabel = "MICROSWITCH"
-                            viewModel.testHapticSignature(TactileSignature.MECHANICAL_MICROSWITCH)
-                        }, Modifier.testTag("test_haptic_microswitch"))
-                        HardwareSegmentTab("WALL SNAP", activeHapticLabel == "WALL SNAP", {
-                            activeHapticLabel = "WALL SNAP"
-                            viewModel.testHapticSignature(TactileSignature.TRIGGER_WALL_SNAP)
-                        }, Modifier.testTag("test_haptic_wall"))
-                        HardwareSegmentTab("PADDLE", activeHapticLabel == "PADDLE", {
-                            activeHapticLabel = "PADDLE"
-                            viewModel.testHapticSignature(TactileSignature.HEAVY_PADDLE_DETENT)
-                        })
-                        HardwareSegmentTab("STEREO RUMBLE", activeHapticLabel == "STEREO RUMBLE", {
-                            activeHapticLabel = "STEREO RUMBLE"
-                            viewModel.testStereoRumble()
-                        }, Modifier.testTag("test_haptic_stereo"))
-                    }
-
-                    // Breath-Switch RMS Meter (100% local in memory)
-                    if (profile.breathSwitchEnabled) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("BREATH-SWITCH RMS (LOCAL)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                            Text("${(liveSensors.breathRmsNormalized * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .height(7.dp)
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(ext.recessedWell)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(liveSensors.breathRmsNormalized.coerceIn(0f, 1f))
+                                    .fillMaxWidth(hapticPulseBar)
                                     .fillMaxHeight()
-                                    .background(MaterialTheme.colorScheme.secondary)
+                                    .background(MaterialTheme.colorScheme.primary)
                             )
                         }
-                    }
-                }
-            }
 
-            // ── RIGHT MATRIX PANE (58%): Executive 48-Feature Matrix / 18-Sensor Inventory ──
-            Column(
-                modifier = Modifier
-                    .weight(0.58f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HardwareSegmentTab("48 FEATURES", !showInventoryTab, { showInventoryTab = false })
-                    HardwareSegmentTab("18 SENSORS", showInventoryTab, { showInventoryTab = true })
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = if (showInventoryTab) "${report.sensorInventory.count { it.present }}/${report.sensorInventory.size} PRESENT"
-                        else "${filteredFeatures.size} SHOWN",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                if (!showInventoryTab) {
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        LabFilter.entries.forEach { f ->
-                            HardwareSegmentTab(
-                                label = f.label,
-                                selected = selectedCompat == f,
-                                onClick = { selectedCompat = f },
-                                modifier = Modifier.testTag("compat_filter_${f.name.lowercase()}")
-                            )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            HardwareSegmentTab("MICROSWITCH", activeHapticLabel == "MICROSWITCH", {
+                                activeHapticLabel = "MICROSWITCH"
+                                viewModel.testHapticSignature(TactileSignature.MECHANICAL_MICROSWITCH)
+                            }, Modifier.testTag("test_haptic_microswitch"))
+                            HardwareSegmentTab("WALL SNAP", activeHapticLabel == "WALL SNAP", {
+                                activeHapticLabel = "WALL SNAP"
+                                viewModel.testHapticSignature(TactileSignature.TRIGGER_WALL_SNAP)
+                            }, Modifier.testTag("test_haptic_wall"))
+                            HardwareSegmentTab("PADDLE", activeHapticLabel == "PADDLE", {
+                                activeHapticLabel = "PADDLE"
+                                viewModel.testHapticSignature(TactileSignature.HEAVY_PADDLE_DETENT)
+                            })
+                            HardwareSegmentTab("STEREO RUMBLE", activeHapticLabel == "STEREO RUMBLE", {
+                                activeHapticLabel = "STEREO RUMBLE"
+                                viewModel.testStereoRumble()
+                            }, Modifier.testTag("test_haptic_stereo"))
                         }
-                    }
 
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        HardwareSegmentTab("ALL", selectedDomain == null, { selectedDomain = null })
-                        FeatureDomain.entries.forEach { d ->
-                            HardwareSegmentTab(
-                                label = d.shortCode,
-                                selected = selectedDomain == d,
-                                accent = MaterialTheme.colorScheme.secondary,
-                                onClick = { selectedDomain = if (selectedDomain == d) null else d }
-                            )
-                        }
-                    }
-
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        items(filteredFeatures, key = { it.key }) { feat ->
-                            FeatureCompatibilityCard(
-                                feature = feat,
-                                isEnabled = resolveFeatureToggleState(feat, profile),
-                                onToggle = buildFeatureToggleHandler(feat, viewModel),
-                                onRequestPermission = { perm -> viewModel.requestPermissionDisclosure(perm) }
-                            )
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        items(report.sensorInventory, key = { it.id }) { item ->
-                            val rowShape = RoundedCornerShape(8.dp)
+                        if (profile.breathSwitchEnabled) {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("BREATH-SWITCH RMS (LOCAL)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                                Text("${(liveSensors.breathRmsNormalized * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(rowShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .border(0.9.dp, ext.bezelHairline, rowShape)
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(ext.recessedWell)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(if (item.present) ext.readyStatus else MaterialTheme.colorScheme.error)
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        "${item.androidApi}  •  ${item.specDetail}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        item.primaryUsage,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                StatusPill(
-                                    text = if (item.present) "DETECTED" else "ABSENT",
-                                    color = if (item.present) ext.readyStatus else MaterialTheme.colorScheme.error
+                                        .fillMaxWidth(liveSensors.breathRmsNormalized.coerceIn(0f, 1f))
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.secondary)
                                 )
                             }
                         }
                     }
                 }
             }
-        }
+
+            val matrixPane: @Composable (Modifier) -> Unit = { matrixModifier ->
+                Column(
+                    modifier = matrixModifier,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        HardwareSegmentTab("48 FEATURES", !showInventoryTab, { showInventoryTab = false })
+                        HardwareSegmentTab("18 SENSORS", showInventoryTab, { showInventoryTab = true })
+                        Spacer(Modifier.weight(1f))
+                        AutoResizeText(
+                            text = if (showInventoryTab) "${report.sensorInventory.count { it.present }}/${report.sensorInventory.size} PRESENT"
+                            else "${filteredFeatures.size} SHOWN",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minFontSize = 10.sp
+                        )
+                    }
+
+                    if (!showInventoryTab) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            LabFilter.entries.forEach { f ->
+                                HardwareSegmentTab(
+                                    label = f.label,
+                                    selected = selectedCompat == f,
+                                    onClick = { selectedCompat = f },
+                                    minHeight = 38.dp,
+                                    modifier = Modifier.testTag("compat_filter_${f.name.lowercase()}")
+                                )
+                            }
+                        }
+
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HardwareSegmentTab("ALL", selectedDomain == null, { selectedDomain = null }, minHeight = 38.dp)
+                            FeatureDomain.entries.forEach { d ->
+                                HardwareSegmentTab(
+                                    label = d.shortCode,
+                                    selected = selectedDomain == d,
+                                    accent = MaterialTheme.colorScheme.secondary,
+                                    onClick = { selectedDomain = if (selectedDomain == d) null else d },
+                                    minHeight = 38.dp
+                                )
+                            }
+                        }
+
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(bottom = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(filteredFeatures, key = { it.key }) { feat ->
+                                FeatureCompatibilityCard(
+                                    feature = feat,
+                                    isEnabled = resolveFeatureToggleState(feat, profile),
+                                    onToggle = buildFeatureToggleHandler(feat, viewModel),
+                                    onRequestPermission = { perm -> viewModel.requestPermissionDisclosure(perm) }
+                                )
+                            }
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(bottom = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(report.sensorInventory, key = { it.id }) { item ->
+                                val rowShape = RoundedCornerShape(12.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(rowShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                                        .border(0.9.dp, ext.bezelHairline, rowShape)
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .clip(CircleShape)
+                                            .background(if (item.present) ext.readyStatus else MaterialTheme.colorScheme.error)
+                                    )
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(item.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            "${item.androidApi}  •  ${item.specDetail}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            item.primaryUsage,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    StatusPill(
+                                        text = if (item.present) "DETECTED" else "ABSENT",
+                                        color = if (item.present) ext.readyStatus else MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (vp.useTwoPane) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV),
+                    horizontalArrangement = Arrangement.spacedBy(vp.paneGap)
+                ) {
+                    liveBenchCard(
+                        Modifier
+                            .weight(0.44f)
+                            .fillMaxHeight()
+                    )
+                    matrixPane(
+                        Modifier
+                            .weight(0.56f)
+                            .fillMaxHeight()
+                    )
+                }
+            } else {
+                // Spacious Portrait / Compact flow with dedicated top pane switcher
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = vp.maxReadableContentWidth)
+                            .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            PortraitLabPane.entries.forEach { pane ->
+                                HardwareSegmentTab(
+                                    label = pane.label,
+                                    selected = portraitPane == pane,
+                                    onClick = { portraitPane = pane },
+                                    minHeight = 48.dp,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("lab_pane_${pane.name.lowercase()}")
+                                )
+                            }
+                        }
+
+                        when (portraitPane) {
+                            PortraitLabPane.LIVE_BENCH -> liveBenchCard(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                            )
+                            PortraitLabPane.MATRIX -> matrixPane(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

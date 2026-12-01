@@ -5,6 +5,27 @@ This project adheres to [Semantic Versioning](https://semver.org/) and follows [
 
 ---
 
+## [1.3.0] — Dual-Posture Auto-Rotate Console, Gold-Standard Fluid Mobile UI/UX & Flagship README Showcase
+
+### Added
+- **Dual-Posture Dynamic Orientation (`MainActivity.kt`, `AndroidManifest.xml`):**
+  - Unlocked smooth Portrait & Landscape auto-rotation across all non-gamepad screens (Command Hub, Layout Studio, Sensor Lab, and Hardware Passport) with full edge-to-edge translucent system bar & IME keyboard inset support (`adjustResize` + `imePadding()`).
+  - Kept the active **Play Surface (CNC Gamepad & Expanded Glass Trackpad)** strictly locked to zero-latency `sensorLandscape` + full-bleed immersive mode via dynamic per-route posture switching without dropping active UDP, DSU, or Bluetooth HID streams.
+- **Canonical Material 3 Adaptive Navigation & Viewport System (`AdaptiveViewport.kt`, `MainActivity.kt`):**
+  - Added `WindowWidthClass` (`COMPACT < 600dp`, `MEDIUM 600..839dp`, `EXPANDED >= 840dp`) and automatic switching between a thumb-reachable `56dp` **Bottom Navigation Bar** in Portrait/Compact and an anodized **Left Navigation Rail** in Landscape/Tablet.
+- **Fluid Auto-Sizing Typography & Accessible Touch Ergonomics (`C0nX0leComponents.kt`):**
+  - Introduced `AutoResizeText` to smoothly scale headings, telemetry readouts, and chip labels within safe bounds before rendering—eliminating clipped text on compact phones and large accessibility font scales.
+  - Upgraded `HardwareSegmentTab` (`≥ 44dp`), `HardwareTerminalField` (`≥ 56dp` with focus border accent), `HardwareTickSlider` (`42dp` drag target), and `EsportsSurfaceCard` (`14dp` machined corners).
+- **Bespoke CNC Hardware Photography & Flagship README Overhaul (`README.md`, `img_c0nx0le_hero.jpg`, `docs/assets/c0nx0le_modes_showcase.jpg`):**
+  - Replaced the off-theme circuit texture everywhere with newly rendered photorealistic CNC smartphone-controller studio visuals and redesigned `README.md` with direct GitHub Releases download CTAs and scannable feature pillars.
+
+### Improved
+- **Gold-Standard Responsive Non-Gamepad Screens (`CommandHubScreen.kt`, `LayoutStudioScreen.kt`, `SensorLabScreen.kt`, `AboutTToxScreen.kt`):**
+  - Converted all 4 console screens to fluid single-column / tabbed mobile layouts in Portrait (`widthIn(max = 720.dp)` centered, `FlowRow` wrapping controls, `16dp` margins) and canonical two-pane workbenches in Landscape/Tablet.
+  - Kept an aspect-locked `16:9` interactive CAD Blueprint Canvas in Portrait Layout Studio paired with 4 clean category tabs (`ERGONOMICS`, `CURVES`, `GYRO & TILT`, `REMAP & MACROS`), and a dedicated `LIVE BENCH` vs `48 FEATURES & SENSORS` switcher in Portrait Sensor Lab.
+
+---
+
 ## [1.2.0] — Ergonomics, Expanded Glass Trackpad, Handedness & Precision Gyro Inversion / Re-Calibration
 
 ### Added

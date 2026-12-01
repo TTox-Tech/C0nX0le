@@ -105,7 +105,10 @@ commit_group "docs(project): add README, architecture, wire protocol, security, 
   CHANGELOG.md \
   docs
 
-commit_group "release(v1.2.0): package verified R8-minified C0nX0le v1.2.0 APK" \
+VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+TAG_NAME="v${VERSION_NAME}"
+
+commit_group "release(${TAG_NAME}): package verified R8-minified C0nX0le ${TAG_NAME} APK" \
   releases
 
 # Verify zero uncommitted or untracked files remain
@@ -115,11 +118,11 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
-git tag -a v1.2.0 -m "C0nX0le v1.2.0 — Expanded Glass Trackpad, Southpaw Ergonomics, Gyro/Tilt Inversion & 2-Stage Re-Calibration"
+git tag -a "${TAG_NAME}" -m "C0nX0le ${TAG_NAME} — Official Release by TTox.Tech"
 git remote add origin "$REMOTE_URL"
 
 echo ""
-echo "Atomic history ready ($(git rev-list --count HEAD) commits, tag v1.2.0, clean working tree)!"
+echo "Atomic history ready ($(git rev-list --count HEAD) commits, tag ${TAG_NAME}, clean working tree)!"
 echo "Push to GitHub:"
 echo "  cd \"$DEST\""
 echo "  git push -u origin main --tags --force"

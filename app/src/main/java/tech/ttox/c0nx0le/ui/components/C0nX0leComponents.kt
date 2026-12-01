@@ -68,8 +68,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tech.ttox.c0nx0le.R
 import tech.ttox.c0nx0le.engine.StickCurveMath
 import tech.ttox.c0nx0le.model.FeatureDescriptor
@@ -141,6 +151,55 @@ fun CarbonChassisBackdrop(
 }
 
 /**
+ * Fluid auto-sizing text that gracefully steps down font size within safe bounds
+ * before rendering whenever a headline, metric, or label nears its container edge.
+ */
+@Composable
+fun AutoResizeText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    fontWeight: FontWeight? = null,
+    textAlign: TextAlign? = null,
+    maxLines: Int = 1,
+    minFontSize: TextUnit = 10.sp
+) {
+    val baseSize = if (style.fontSize != TextUnit.Unspecified) style.fontSize else 14.sp
+    var scaledFontSize by remember(text, baseSize, maxLines) { mutableStateOf(baseSize) }
+    var readyToDraw by remember(text, baseSize, maxLines) { mutableStateOf(false) }
+
+    Text(
+        text = text,
+        modifier = modifier.drawWithContent {
+            if (readyToDraw) drawContent()
+        },
+        style = style.copy(
+            fontSize = scaledFontSize,
+            lineHeight = scaledFontSize * 1.25f,
+            fontWeight = fontWeight ?: style.fontWeight
+        ),
+        color = color,
+        textAlign = textAlign,
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
+        overflow = TextOverflow.Ellipsis,
+        onTextLayout = { result ->
+            if ((result.didOverflowWidth || result.didOverflowHeight) && scaledFontSize > minFontSize) {
+                val nextSize = (scaledFontSize.value * 0.92f).coerceAtLeast(minFontSize.value).sp
+                if (nextSize < scaledFontSize) {
+                    scaledFontSize = nextSize
+                } else {
+                    readyToDraw = true
+                }
+            } else {
+                readyToDraw = true
+            }
+        }
+    )
+}
+
+/**
  * CNC Matte Titanium Instrument Deck — restrained neutral surface with 1dp tungsten hairline
  * and subtle 1px top specular catch-light (zero neon clutter).
  */
@@ -151,7 +210,7 @@ fun EsportsSurfaceCard(
     content: @Composable () -> Unit
 ) {
     val ext = LocalC0nX0leColors.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(14.dp)
     val topSurface = MaterialTheme.colorScheme.surfaceContainerHigh
     val botSurface = MaterialTheme.colorScheme.surfaceContainerLow
     val borderColor = accentColor?.copy(alpha = 0.45f) ?: ext.bezelHairline
@@ -163,13 +222,12 @@ fun EsportsSurfaceCard(
             .background(Brush.verticalGradient(listOf(topSurface, botSurface)))
             .border(1.dp, borderColor, shape)
             .drawBehind {
-                // Fine 1px machined top light-catch bevel
                 drawLine(
                     brush = Brush.horizontalGradient(
                         listOf(Color.Transparent, specular, Color.Transparent)
                     ),
-                    start = Offset(12f, 1f),
-                    end = Offset(size.width - 12f, 1f),
+                    start = Offset(16f, 1f),
+                    end = Offset(size.width - 16f, 1f),
                     strokeWidth = 1.5f
                 )
             }
@@ -205,12 +263,11 @@ fun SectionEyebrow(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline
         )
-        Text(
+        AutoResizeText(
             text = title,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            minFontSize = 10.sp
         )
         Box(
             modifier = Modifier
@@ -264,7 +321,8 @@ fun C0nX0leMonogramIcon(
 }
 
 /**
- * Recessed Machined Segment Pill — calm dark tungsten inactive state, crisp bevel active highlight.
+ * Recessed Machined Segment Pill — calm dark tungsten inactive state, crisp bevel active highlight,
+ * and generous >= 44dp accessible mobile touch comfort.
  */
 @Composable
 fun HardwareSegmentTab(
@@ -272,44 +330,46 @@ fun HardwareSegmentTab(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.primary
+    accent: Color = MaterialTheme.colorScheme.primary,
+    minHeight: Dp = 44.dp
 ) {
     val ext = LocalC0nX0leColors.current
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(10.dp)
     val bgColor by animateColorAsState(
-        targetValue = if (selected) accent.copy(alpha = 0.16f) else ext.recessedWell,
+        targetValue = if (selected) accent.copy(alpha = 0.18f) else ext.recessedWell,
         label = "seg_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) accent.copy(alpha = 0.85f) else ext.bezelHairline,
+        targetValue = if (selected) accent.copy(alpha = 0.88f) else ext.bezelHairline,
         label = "seg_border"
     )
 
     Row(
         modifier = modifier
+            .heightIn(min = minHeight)
             .clip(shape)
             .background(bgColor)
-            .border(width = if (selected) 1.dp else 0.8.dp, color = borderColor, shape = shape)
+            .border(width = if (selected) 1.2.dp else 0.9.dp, color = borderColor, shape = shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.Center
     ) {
         if (selected) {
             Box(
                 modifier = Modifier
-                    .size(5.dp)
+                    .size(6.dp)
                     .clip(CircleShape)
                     .background(accent)
             )
+            Spacer(Modifier.width(6.dp))
         }
-        Text(
+        AutoResizeText(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            minFontSize = 9.5.sp
         )
     }
 }
@@ -323,19 +383,19 @@ fun StatusPill(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = RoundedCornerShape(7.dp)
     Row(
         modifier = modifier
             .clip(shape)
-            .background(color.copy(alpha = 0.12f))
-            .border(0.8.dp, color.copy(alpha = 0.42f), shape)
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .background(color.copy(alpha = 0.14f))
+            .border(0.9.dp, color.copy(alpha = 0.45f), shape)
+            .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(5.dp)
+                .size(6.dp)
                 .clip(CircleShape)
                 .background(color)
         )
@@ -351,7 +411,8 @@ fun StatusPill(
 }
 
 /**
- * Recessed Obsidian Monospace Terminal Input Well (replaces bulky default Material OutlinedTextField).
+ * Recessed Obsidian Monospace Terminal Input Well with accessible 56dp mobile touch height
+ * and live focus accent border.
  */
 @Composable
 fun HardwareTerminalField(
@@ -362,37 +423,48 @@ fun HardwareTerminalField(
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
     val ext = LocalC0nX0leColors.current
-    val shape = RoundedCornerShape(7.dp)
+    var isFocused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) MaterialTheme.colorScheme.primary else ext.bezelHairline,
+        label = "field_border"
+    )
     Column(
         modifier = modifier
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(ext.recessedWell)
-            .border(1.dp, ext.bezelHairline, shape)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .border(if (isFocused) 1.3.dp else 1.dp, borderColor, shape)
+            .padding(horizontal = 13.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = MaterialTheme.typography.labelMedium.copy(
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp
             ),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { isFocused = it.isFocused }
         )
     }
 }
 
 /**
- * Precision Tick-Marked Telemetry Slider with recessed track and tabular readout.
+ * Precision Tick-Marked Telemetry Slider with recessed track, generous 44dp touch strip, and tabular readout.
  */
 @Composable
 fun HardwareTickSlider(
@@ -408,19 +480,26 @@ fun HardwareTickSlider(
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     val frac = ((value - valueRange.start) / span).coerceIn(0f, 1f)
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(valueLabel, style = MaterialTheme.typography.labelMedium, color = primary, fontWeight = FontWeight.Bold)
+            AutoResizeText(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minFontSize = 10.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(valueLabel, style = MaterialTheme.typography.labelLarge, color = primary, fontWeight = FontWeight.Bold)
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(26.dp)
+                .height(42.dp)
                 .pointerInput(valueRange) {
                     detectTapGestures { offset ->
                         val nextFrac = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)

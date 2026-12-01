@@ -1,6 +1,6 @@
 /*
  * Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech
- * C0nX0le — 04 // TTox.Tech Flagship Hardware Passport, Wire Protocol & Supply-Chain SBOM
+ * C0nX0le — 04 // Fluid Responsive TTox.Tech Hardware Passport, Wire Protocol & Supply-Chain SBOM
  */
 package tech.ttox.c0nx0le.ui.screens
 
@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,8 +40,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tech.ttox.c0nx0le.BuildConfig
 import tech.ttox.c0nx0le.R
+import tech.ttox.c0nx0le.ui.components.AutoResizeText
 import tech.ttox.c0nx0le.ui.components.C0nX0leMonogramIcon
 import tech.ttox.c0nx0le.ui.components.CarbonChassisBackdrop
 import tech.ttox.c0nx0le.ui.components.EsportsSurfaceCard
@@ -46,6 +52,7 @@ import tech.ttox.c0nx0le.ui.components.StatusPill
 import tech.ttox.c0nx0le.ui.theme.LocalC0nX0leColors
 import tech.ttox.c0nx0le.ui.theme.rememberAdaptiveViewport
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AboutTToxScreen() {
     val ext = LocalC0nX0leColors.current
@@ -53,71 +60,73 @@ fun AboutTToxScreen() {
     CarbonChassisBackdrop(textureAlpha = 0.14f) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val vp = rememberAdaptiveViewport(maxWidth, maxHeight)
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV)
-                    .testTag("about_ttox_screen"),
-                horizontalArrangement = Arrangement.spacedBy(vp.paneGap)
-            ) {
-                // ── LEFT PASSPORT PANE (47%): Brand Provenance + Supply-Chain SBOM ──
-                Column(
-                    modifier = Modifier
-                        .weight(0.47f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
-                ) {
-                    EsportsSurfaceCard {
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            if (!ext.isOledStealth) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.img_ttox_circuit),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(vp.bannerHeight)
-                                        .alpha(0.32f)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(vp.bannerHeight)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(Color.Transparent, MaterialTheme.colorScheme.surfaceContainerLow)
+
+            val passportCard: @Composable () -> Unit = {
+                EsportsSurfaceCard {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        if (!ext.isOledStealth) {
+                            Image(
+                                painter = painterResource(id = R.drawable.img_c0nx0le_hero),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(vp.bannerHeight)
+                                    .alpha(0.38f)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(vp.bannerHeight)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color.Transparent,
+                                                MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f),
+                                                MaterialTheme.colorScheme.surfaceContainerLow
                                             )
                                         )
-                                )
-                            }
-
-                            Column(modifier = Modifier.padding(vp.cardPad), verticalArrangement = Arrangement.spacedBy(vp.sectionGap)) {
-                                SectionEyebrow(
-                                    index = "04",
-                                    title = "HARDWARE PASSPORT",
-                                    trailing = { StatusPill(text = "v${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.primary) }
-                                )
-
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    C0nX0leMonogramIcon(
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(vp.monogramHeaderSize)
                                     )
-                                Column {
-                                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-                                    Text(
-                                        "Engineered by ${stringResource(R.string.publisher_name)}",
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier.padding(vp.cardPad),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            SectionEyebrow(
+                                index = "04",
+                                title = "HARDWARE PASSPORT",
+                                trailing = { StatusPill(text = "v${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.primary) }
+                            )
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                C0nX0leMonogramIcon(
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(vp.monogramHeaderSize)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    AutoResizeText(
+                                        text = stringResource(R.string.app_name),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        minFontSize = 18.sp
+                                    )
+                                    AutoResizeText(
+                                        text = "Engineered by ${stringResource(R.string.publisher_name)}",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.primary,
+                                        minFontSize = 12.sp
                                     )
                                 }
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 StatusPill(text = "ZERO ADS", color = ext.readyStatus)
                                 StatusPill(text = "ZERO TRACKERS", color = ext.readyStatus)
                                 StatusPill(text = "ZERO STORAGE PERM", color = MaterialTheme.colorScheme.primary)
@@ -126,35 +135,43 @@ fun AboutTToxScreen() {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(7.dp))
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(ext.recessedWell)
-                                    .border(0.8.dp, ext.bezelHairline, RoundedCornerShape(7.dp))
-                                    .padding(10.dp)
+                                    .border(0.9.dp, ext.bezelHairline, RoundedCornerShape(10.dp))
+                                    .padding(12.dp)
                             ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        "WEB   ${stringResource(R.string.publisher_website)}",
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    AutoResizeText(
+                                        text = "WEB   ${stringResource(R.string.publisher_website)}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        minFontSize = 11.sp
                                     )
-                                    Text(
-                                        "MAIL  ${stringResource(R.string.publisher_email)}",
+                                    AutoResizeText(
+                                        text = "MAIL  ${stringResource(R.string.publisher_email)}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        minFontSize = 11.sp
                                     )
-                                    Text(
-                                        "PKG   ${BuildConfig.APPLICATION_ID}",
+                                    AutoResizeText(
+                                        text = "PKG   ${BuildConfig.APPLICATION_ID}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        minFontSize = 10.sp
                                     )
                                 }
                             }
                         }
                     }
                 }
+            }
 
+            val sbomCard: @Composable () -> Unit = {
                 EsportsSurfaceCard {
-                    Column(modifier = Modifier.padding(vp.cardPad), verticalArrangement = Arrangement.spacedBy(vp.sectionGap)) {
+                    Column(
+                        modifier = Modifier.padding(vp.cardPad),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         SectionEyebrow(index = "05", title = "MINIMAL SUPPLY-CHAIN SBOM")
                         SbomRow("UI & Lifecycle", "AndroidX Core, Activity, Lifecycle, Navigation, Compose BOM")
                         SbomRow("Serialization", "Kotlin Coroutines + kotlinx.serialization-json (local vault)")
@@ -164,16 +181,12 @@ fun AboutTToxScreen() {
                 }
             }
 
-            // ── RIGHT SPECIFICATION PANE (53%): Open Wire Protocols & Play Privacy Pledge ──
-            Column(
-                modifier = Modifier
-                    .weight(0.53f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
-            ) {
+            val protocolsCard: @Composable () -> Unit = {
                 EsportsSurfaceCard {
-                    Column(modifier = Modifier.padding(vp.cardPad), verticalArrangement = Arrangement.spacedBy(vp.sectionGap)) {
+                    Column(
+                        modifier = Modifier.padding(vp.cardPad),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         SectionEyebrow(index = "06", title = "OPEN WIRE PROTOCOLS")
                         SpecBlock(
                             "Wi-Fi UDP + HMAC-SHA256 (:55100)",
@@ -189,13 +202,18 @@ fun AboutTToxScreen() {
                         )
                         SpecBlock(
                             "Driverless Bluetooth Classic HID",
-                            "Compliant 16-button, 4×16-bit stick, 2×8-bit trigger HID descriptor via Android BluetoothHidDevice — zero PC software needed."
+                            "Compliant 16-button, 4×16-bit stick, 2×8-bit trigger HID descriptor + Desktop Mouse via Android BluetoothHidDevice — zero PC software needed."
                         )
                     }
                 }
+            }
 
+            val privacyCard: @Composable () -> Unit = {
                 EsportsSurfaceCard {
-                    Column(modifier = Modifier.padding(vp.cardPad), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier.padding(vp.cardPad),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SectionEyebrow(index = "07", title = "GOOGLE PLAY PRIVACY PLEDGE")
                         Text(
                             "• Zero Storage & Zero Location permissions (SAF JSON profiles + Bluetooth neverForLocation).\n" +
@@ -207,14 +225,66 @@ fun AboutTToxScreen() {
                     }
                 }
             }
-        }
+
+            if (vp.useTwoPane) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV)
+                        .testTag("about_ttox_screen"),
+                    horizontalArrangement = Arrangement.spacedBy(vp.paneGap)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.47f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
+                    ) {
+                        passportCard()
+                        sbomCard()
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(0.53f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
+                    ) {
+                        protocolsCard()
+                        privacyCard()
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("about_ttox_screen"),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = vp.maxReadableContentWidth)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = vp.screenPadH, vertical = vp.screenPadV),
+                        verticalArrangement = Arrangement.spacedBy(vp.sectionGap)
+                    ) {
+                        passportCard()
+                        protocolsCard()
+                        sbomCard()
+                        privacyCard()
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun SbomRow(layer: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(layer.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
     }
@@ -226,11 +296,11 @@ private fun SpecBlock(title: String, body: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(7.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(ext.recessedWell)
-            .border(0.8.dp, ext.bezelHairline, RoundedCornerShape(7.dp))
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .border(0.9.dp, ext.bezelHairline, RoundedCornerShape(10.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

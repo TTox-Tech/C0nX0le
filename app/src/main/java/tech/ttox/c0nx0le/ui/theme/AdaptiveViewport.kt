@@ -1,6 +1,6 @@
 /*
  * Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech
- * C0nX0le — Percentage-Proportional Adaptive Viewport & Gamepad Geometry Engine
+ * C0nX0le — Fluid Responsive Window-Class & Percentage-Proportional Viewport Engine
  */
 package tech.ttox.c0nx0le.ui.theme
 
@@ -14,9 +14,18 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.hypot
 
 /**
- * Pure percentage-driven layout geometry computed from live container BoxWithConstraints.
- * Guarantees proportional scaling across compact 16:9 phones, 20:9/21:9 tall flagships,
- * foldables, and wide tablets with zero overlap and zero clipping.
+ * Material 3 canonical window width breakpoints for fluid mobile, foldable, and tablet adaptation.
+ */
+enum class WindowWidthClass {
+    COMPACT,   // < 600dp (Portrait phones & narrow split-screen)
+    MEDIUM,    // 600dp..839dp (Landscape phones & inner foldable displays)
+    EXPANDED   // >= 840dp (Large tablets, Chromebooks & wide landscape phones)
+}
+
+/**
+ * Unified fluid layout geometry computed directly from live container BoxWithConstraints.
+ * Drives both Gold-Standard Material 3 responsive menus (Portrait + Landscape) and
+ * the 100% percentage-locked CNC Landscape Gamepad / Desktop Trackpad cockpit.
  */
 @Immutable
 data class AdaptiveViewportSpec(
@@ -24,30 +33,63 @@ data class AdaptiveViewportSpec(
     val height: Dp
 ) {
     val minDim: Dp = minOf(width, height)
-    val aspectRatio: Float = if (height.value > 0f) (width.value / height.value).coerceIn(1.1f, 3.0f) else 2.0f
+    val isPortrait: Boolean = height >= width
+    val widthClass: WindowWidthClass = when {
+        width < 600.dp -> WindowWidthClass.COMPACT
+        width < 840.dp -> WindowWidthClass.MEDIUM
+        else -> WindowWidthClass.EXPANDED
+    }
+
+    /** Compact/Portrait uses bottom NavigationBar; Medium/Expanded landscape uses left NavigationRail. */
+    val useBottomBar: Boolean = widthClass == WindowWidthClass.COMPACT || isPortrait
+    /** Two-pane side-by-side layout activates only when width comfortably supports dual columns. */
+    val useTwoPane: Boolean = width >= 660.dp && !isPortrait
+    val maxReadableContentWidth: Dp = 720.dp
+
+    val aspectRatio: Float = if (height.value > 0f) (width.value / height.value).coerceIn(0.45f, 3.0f) else 2.0f
 
     fun pctW(fraction: Float): Dp = width * fraction
     fun pctH(fraction: Float): Dp = height * fraction
     fun pctMin(fraction: Float): Dp = minDim * fraction
 
-    // ── Shared Console Chrome Proportions ──
-    val screenPadH: Dp = (width * 0.014f).coerceIn(6.dp, 20.dp)
-    val screenPadV: Dp = (height * 0.018f).coerceIn(5.dp, 18.dp)
-    val paneGap: Dp = (width * 0.014f).coerceIn(7.dp, 18.dp)
-    val cardPad: Dp = (minDim * 0.030f).coerceIn(8.dp, 18.dp)
-    val sectionGap: Dp = (height * 0.022f).coerceIn(6.dp, 14.dp)
-    val railWidth: Dp = (width * 0.080f).coerceIn(54.dp, 86.dp)
+    // ── Gold-Standard Material 3 Fluid Menu Proportions (8dp Grid) ──
+    val screenPadH: Dp = when (widthClass) {
+        WindowWidthClass.COMPACT -> 16.dp
+        WindowWidthClass.MEDIUM -> 16.dp
+        WindowWidthClass.EXPANDED -> 22.dp
+    }
+    val screenPadV: Dp = when (widthClass) {
+        WindowWidthClass.COMPACT -> 14.dp
+        WindowWidthClass.MEDIUM -> 12.dp
+        WindowWidthClass.EXPANDED -> 16.dp
+    }
+    val paneGap: Dp = when (widthClass) {
+        WindowWidthClass.COMPACT -> 14.dp
+        WindowWidthClass.MEDIUM -> 14.dp
+        WindowWidthClass.EXPANDED -> 18.dp
+    }
+    val cardPad: Dp = when (widthClass) {
+        WindowWidthClass.COMPACT -> 16.dp
+        WindowWidthClass.MEDIUM -> 14.dp
+        WindowWidthClass.EXPANDED -> 18.dp
+    }
+    val sectionGap: Dp = when (widthClass) {
+        WindowWidthClass.COMPACT -> 14.dp
+        WindowWidthClass.MEDIUM -> 12.dp
+        WindowWidthClass.EXPANDED -> 16.dp
+    }
+    val railWidth: Dp = (width * 0.088f).coerceIn(68.dp, 88.dp)
 
-    // ── Sub-Screen Instrument Proportions ──
-    val primaryButtonHeight: Dp = (height * 0.125f).coerceIn(40.dp, 54.dp)
-    val readinessGaugeSize: Dp = (minDim * 0.225f).coerceIn(64.dp, 114.dp)
-    val bannerHeight: Dp = (height * 0.195f).coerceIn(50.dp, 98.dp)
-    val scopeHeight: Dp = (height * 0.21f).coerceIn(58.dp, 112.dp)
-    val horizonSize: Dp = (minDim * 0.215f).coerceIn(62.dp, 108.dp)
-    val curveHeight: Dp = (height * 0.28f).coerceIn(82.dp, 152.dp)
-    val monogramHeaderSize: Dp = (minDim * 0.115f).coerceIn(34.dp, 56.dp)
+    // ── Sub-Screen Instrument Proportions (Accessible >= 48dp Primary Controls) ──
+    val primaryButtonHeight: Dp = if (isPortrait) 52.dp else 48.dp
+    val readinessGaugeSize: Dp = if (isPortrait) 96.dp else (minDim * 0.24f).coerceIn(72.dp, 114.dp)
+    val bannerHeight: Dp = if (isPortrait) 156.dp else (height * 0.24f).coerceIn(88.dp, 136.dp)
+    val scopeHeight: Dp = if (isPortrait) 104.dp else (height * 0.23f).coerceIn(72.dp, 118.dp)
+    val horizonSize: Dp = if (isPortrait) 96.dp else (minDim * 0.23f).coerceIn(72.dp, 112.dp)
+    val curveHeight: Dp = if (isPortrait) 148.dp else (height * 0.30f).coerceIn(96.dp, 156.dp)
+    val monogramHeaderSize: Dp = if (isPortrait) 48.dp else (minDim * 0.12f).coerceIn(38.dp, 56.dp)
 
-    // ── Play Surface 100% Percentage-Locked Gamepad Geometry ──
+    // ── Play Surface 100% Percentage-Locked Landscape Gamepad Geometry (Unchanged) ──
     val topBarHeight: Dp = (height * 0.138f).coerceIn(34.dp, 68.dp)
     val topRowGap: Dp = height * 0.014f
     val mainDeckHeight: Dp = (height - topBarHeight - topRowGap).coerceAtLeast(160.dp)
@@ -78,9 +120,9 @@ data class AdaptiveViewportSpec(
     private val wingCenterDy: Float = mainDeckHeight.value * (lowerInnerYFraction - upperOuterYFraction)
     private val diagonalCenterDist: Dp = hypot(wingCenterDx, wingCenterDy).dp
     private val maxControlDiameter: Dp = minOf(
-        diagonalCenterDist * 0.90f,          // Guaranteed >= 10% air gap between rims
-        wingWidth * (upperOuterXFraction * 1.92f),     // Zero horizontal edge clipping
-        mainDeckHeight * ((1f - lowerInnerYFraction) * 1.92f) // Zero top/bottom clipping
+        diagonalCenterDist * 0.90f,
+        wingWidth * (upperOuterXFraction * 1.92f),
+        mainDeckHeight * ((1f - lowerInnerYFraction) * 1.92f)
     ).coerceAtLeast(74.dp)
 
     val stickDiameter: Dp = maxControlDiameter * 0.97f
@@ -89,7 +131,7 @@ data class AdaptiveViewportSpec(
         minOf(wingWidth * 0.55f, mainDeckHeight * 0.64f)
     )
 
-    // Center Console Bay Exact Vertical Proportions (sums cleanly within 100% mainDeckHeight)
+    // Center Console Bay Exact Vertical Proportions
     val touchpadHeight: Dp = (mainDeckHeight * 0.42f).coerceIn(60.dp, 152.dp)
     val medallionDiameter: Dp = minOf(centerBayWidth * 0.34f, mainDeckHeight * 0.28f).coerceIn(38.dp, 82.dp)
     val systemPillHeight: Dp = (medallionDiameter * 0.48f).coerceIn(22.dp, 36.dp)

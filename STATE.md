@@ -11,12 +11,12 @@
 | :--- | :--- |
 | **Project Name** | `C0nX0le` |
 | **Application ID / Namespace** | `tech.ttox.c0nx0le` |
-| **Current Version** | `1.2.0` (`versionCode = 5`) |
+| **Current Version** | `1.3.0` (`versionCode = 6`) |
 | **Target Platform** | Android API 28 – 36 (`minSdk = 28`, `compileSdk = 36`, `targetSdk = 36`) + Linux/Windows `pc-bridge` |
 | **Toolchain** | Gradle 9.3.1 · AGP 9.1.1 · Kotlin 2.2.10 · Compose BOM `2024.09.00` · Python 3 stdlib (`uinput`) |
-| **Orientation Policy** | Strictly Locked `sensorLandscape` + Percentage-Proportional `AdaptiveViewport` + Right/Left Handedness & Live Custom CAD |
-| **Active Phase** | **Phase 7 Complete (`v1.2.0`)** — Expanded Glass Trackpad, Southpaw Ergonomics, Gyro/Tilt Inversion & 2-Stage Re-Calibration |
-| **Built APK Artifact** | `releases/C0nX0le-v1.2.0.apk` (R8-minified, ART-profiled, `lintVital` clean) |
+| **Orientation Policy** | Dual-Posture: Strictly Locked `sensorLandscape` Play Surface + Auto-Rotating Fluid M3 Menus (BottomBar / NavigationRail) |
+| **Active Phase** | **Phase 8 Complete (`v1.3.0`)** — Dual-Posture Adaptive Console, Gold-Standard Fluid Auto-Sizing Mobile UX & Flagship README |
+| **Built APK Artifact** | `releases/C0nX0le-v1.3.0.apk` (R8-minified, ART-profiled, `lintVital` clean) |
 | **Overall Health** | **GREEN** — Build compiled, 14/14 JVM & Robolectric tests passing, PC Bridge verified, all 7 pre-push stages passed |
 
 ---

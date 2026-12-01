@@ -1,10 +1,12 @@
 /*
  * Copyright (c) TTox.Tech — https://www.ttox.tech | contact@ttox.tech
- * C0nX0le — Landscape-Only Immersive MainActivity with Percentage-Proportional Console Rail
+ * C0nX0le — Adaptive Dual-Posture MainActivity (Landscape-Only Play Surface + Auto-Rotating Fluid Menus)
  */
 package tech.ttox.c0nx0le
 
 import android.Manifest
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -30,9 +32,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +54,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,12 +63,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -75,6 +82,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import tech.ttox.c0nx0le.model.RuntimePermissionType
+import tech.ttox.c0nx0le.ui.components.AutoResizeText
 import tech.ttox.c0nx0le.ui.components.C0nX0leMonogramIcon
 import tech.ttox.c0nx0le.ui.components.ProminentDisclosureDialog
 import tech.ttox.c0nx0le.ui.screens.AboutTToxScreen
@@ -84,7 +92,6 @@ import tech.ttox.c0nx0le.ui.screens.PlaySurfaceScreen
 import tech.ttox.c0nx0le.ui.screens.SensorLabScreen
 import tech.ttox.c0nx0le.ui.theme.C0nX0leTheme
 import tech.ttox.c0nx0le.ui.theme.LocalC0nX0leColors
-import tech.ttox.c0nx0le.ui.theme.proportionalSp
 import tech.ttox.c0nx0le.ui.theme.rememberAdaptiveViewport
 import tech.ttox.c0nx0le.viewmodel.C0nX0leViewModel
 
@@ -113,6 +120,7 @@ private data class ConsoleDockItem(
 class MainActivity : ComponentActivity() {
 
     private val viewModel: C0nX0leViewModel by viewModels()
+    private var isPlaySurfaceActive: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -124,25 +132,46 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            C0nX0leApp(viewModel = viewModel)
+            C0nX0leApp(
+                viewModel = viewModel,
+                onPlayModeChanged = { playActive ->
+                    isPlaySurfaceActive = playActive
+                    applyPostureAndSystemBars(playActive)
+                }
+            )
         }
         window.decorView.post {
-            configureImmersiveLandscape()
+            applyPostureAndSystemBars(isPlaySurfaceActive)
         }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            window.decorView.post { configureImmersiveLandscape() }
+            window.decorView.post { applyPostureAndSystemBars(isPlaySurfaceActive) }
         }
     }
 
-    private fun configureImmersiveLandscape() {
+    internal fun applyPostureAndSystemBars(playActive: Boolean) {
+        val desiredOrientation = if (playActive) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        if (requestedOrientation != desiredOrientation) {
+            requestedOrientation = desiredOrientation
+        }
+
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
+        controller.isAppearanceLightStatusBars = false
+        controller.isAppearanceLightNavigationBars = false
+        if (playActive) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -157,10 +186,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun C0nX0leApp(viewModel: C0nX0leViewModel) {
+fun C0nX0leApp(
+    viewModel: C0nX0leViewModel,
+    onPlayModeChanged: (Boolean) -> Unit = {}
+) {
     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
     val pendingDisclosure by viewModel.pendingDisclosure.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -193,6 +226,14 @@ fun C0nX0leApp(viewModel: C0nX0leViewModel) {
         val currentDest = backStackEntry?.destination
         val isPlayRoute = currentDest == null || currentDest.hasRoute(PlayRoute::class)
 
+        LaunchedEffect(isPlayRoute) {
+            onPlayModeChanged(isPlayRoute)
+            val act = context as? Activity
+            if (act is MainActivity) {
+                act.applyPostureAndSystemBars(isPlayRoute)
+            }
+        }
+
         fun navigateTo(route: Any) {
             navController.navigate(route) {
                 popUpTo(navController.graph.findStartDestination().id) {
@@ -203,15 +244,30 @@ fun C0nX0leApp(viewModel: C0nX0leViewModel) {
             }
         }
 
-        Scaffold(
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            contentWindowInsets = WindowInsets(0, 0, 0, 0)
-        ) { _ ->
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val vp = rememberAdaptiveViewport(maxWidth, maxHeight)
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val vp = rememberAdaptiveViewport(maxWidth, maxHeight)
+            val showBottomBar = !isPlayRoute && vp.useBottomBar
+            val showSideRail = !isPlayRoute && !vp.useBottomBar
 
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (!isPlayRoute) {
+            Scaffold(
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    if (showBottomBar) {
+                        ConsoleBottomNavigationBar(
+                            items = dockItems,
+                            isSelected = { item -> currentDest?.hasRoute(item.route::class) == true },
+                            onSelect = { item -> navigateTo(item.route) }
+                        )
+                    }
+                }
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    if (showSideRail) {
                         SlimAnodizedConsoleRail(
                             railWidth = vp.railWidth,
                             viewportHeight = vp.height,
@@ -221,20 +277,29 @@ fun C0nX0leApp(viewModel: C0nX0leViewModel) {
                         )
                     }
 
+                    val contentInsetsModifier = when {
+                        isPlayRoute -> Modifier
+                        showBottomBar -> Modifier
+                            .windowInsetsPadding(
+                                WindowInsets.statusBars.union(WindowInsets.displayCutout)
+                                    .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                            )
+                            .imePadding()
+                        else -> Modifier
+                            .windowInsetsPadding(
+                                WindowInsets.statusBars
+                                    .union(WindowInsets.navigationBars)
+                                    .union(WindowInsets.displayCutout)
+                                    .only(WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.End)
+                            )
+                            .imePadding()
+                    }
+
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .then(
-                                if (!isPlayRoute) {
-                                    // Respect physical camera cutout on End/Vertical edges without double-padding Start
-                                    Modifier.windowInsetsPadding(
-                                        WindowInsets.displayCutout.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
-                                    )
-                                } else {
-                                    Modifier
-                                }
-                            )
+                            .then(contentInsetsModifier)
                     ) {
                         NavHost(
                             navController = navController,
@@ -296,8 +361,80 @@ fun C0nX0leApp(viewModel: C0nX0leViewModel) {
 }
 
 /**
- * Percentage-proportional Anodized Matte Aluminum Left Console Rail.
- * Dynamically scales rail width, icon size, and item slot height to viewport height with zero overflow.
+ * Gold-Standard Material 3 Bottom Navigation Bar for Portrait & Compact screens.
+ * Provides >= 56dp thumb-reachable targets, active cyan capsule highlight, and safe nav-bar insets.
+ */
+@Composable
+private fun ConsoleBottomNavigationBar(
+    items: List<ConsoleDockItem>,
+    isSelected: (ConsoleDockItem) -> Boolean,
+    onSelect: (ConsoleDockItem) -> Unit
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val ext = LocalC0nX0leColors.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(ext.bezelHairline)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                val selected = isSelected(item)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelect(item) }
+                        .padding(vertical = 4.dp)
+                        .testTag(item.tag),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (selected) primary.copy(alpha = 0.16f) else Color.Transparent)
+                            .padding(horizontal = 16.dp, vertical = 5.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = stringResource(item.labelRes),
+                            tint = if (selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    AutoResizeText(
+                        text = stringResource(item.labelRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        minFontSize = 9.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Anodized Matte Aluminum Left Navigation Rail for Landscape & Tablet viewports (>= 600dp).
  */
 @Composable
 private fun SlimAnodizedConsoleRail(
@@ -310,37 +447,40 @@ private fun SlimAnodizedConsoleRail(
     val primary = MaterialTheme.colorScheme.primary
     val ext = LocalC0nX0leColors.current
 
-    val logoSize = (viewportHeight * 0.068f).coerceIn(20.dp, 32.dp)
-    val itemHeight = ((viewportHeight * 0.78f) / items.size.coerceAtLeast(1)).coerceIn(42.dp, 68.dp)
-    val iconSize = (itemHeight * 0.37f).coerceIn(16.dp, 24.dp)
-    val labelSp = railWidth.proportionalSp(0.155f, minSp = 8.5f, maxSp = 11.5f)
-    val padV = (viewportHeight * 0.022f).coerceIn(6.dp, 14.dp)
+    val logoSize = (viewportHeight * 0.068f).coerceIn(22.dp, 32.dp)
+    val itemHeight = ((viewportHeight * 0.78f) / items.size.coerceAtLeast(1)).coerceIn(48.dp, 68.dp)
+    val iconSize = (itemHeight * 0.38f).coerceIn(18.dp, 24.dp)
 
     Row(
         modifier = Modifier
             .fillMaxHeight()
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
+            .windowInsetsPadding(
+                WindowInsets.statusBars
+                    .union(WindowInsets.navigationBars)
+                    .union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
+            )
     ) {
         Column(
             modifier = Modifier
                 .width(railWidth)
                 .fillMaxHeight()
-                .padding(vertical = padV),
+                .padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             C0nX0leMonogramIcon(
                 tint = primary,
                 modifier = Modifier.size(logoSize)
             )
-            Spacer(Modifier.height((viewportHeight * 0.02f).coerceIn(5.dp, 12.dp)))
+            Spacer(Modifier.height(8.dp))
             Box(
                 modifier = Modifier
                     .width(railWidth * 0.46f)
                     .height(1.dp)
                     .background(ext.bezelHairline)
             )
-            Spacer(Modifier.height((viewportHeight * 0.015f).coerceIn(4.dp, 10.dp)))
+            Spacer(Modifier.height(6.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -352,6 +492,7 @@ private fun SlimAnodizedConsoleRail(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .height(itemHeight)
                             .clickable { onSelect(item) }
                             .testTag(item.tag),
@@ -369,9 +510,9 @@ private fun SlimAnodizedConsoleRail(
                         }
                         Column(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (selected) primary.copy(alpha = 0.12f) else Color.Transparent)
-                                .padding(horizontal = (railWidth * 0.10f).coerceIn(4.dp, 10.dp), vertical = 4.dp),
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) primary.copy(alpha = 0.14f) else Color.Transparent)
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -381,13 +522,13 @@ private fun SlimAnodizedConsoleRail(
                                 tint = if (selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(iconSize)
                             )
-                            Text(
+                            Spacer(Modifier.height(2.dp))
+                            AutoResizeText(
                                 text = stringResource(item.labelRes),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = labelSp, lineHeight = labelSp * 1.15f),
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Clip
+                                minFontSize = 8.5.sp
                             )
                         }
                     }
