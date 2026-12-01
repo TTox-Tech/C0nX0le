@@ -116,6 +116,16 @@ Copy the printed `c0nx0le://...` pairing URI into **Hub → PASTE PAIR URI** (or
 ### Option C — Emulators (`Cemu` / `Dolphin` / `Ryujinx` / `DS4Windows`)
 Select **Hub → Cemuhook DSU (`:26760`)**, tap **ESTABLISH DSU LINK**, and point your emulator's DSU client to your phone's LAN IP on port `26760`.
 
+### Tested on
+
+Field reports from real hardware. Anything not listed here has not been verified yet.
+
+| Phones | Transport | Host | Result |
+| :--- | :--- | :--- | :--- |
+| Xiaomi, Redmi, Poco, Oppo, Vivo | Bluetooth Classic HID | CachyOS + Steam | Pairs with no PC software; buttons, sticks and trackpad mouse work in game (racing / drift title) |
+
+Not yet verified: Windows outside Steam, macOS, Steam Deck, Samsung and Pixel phones, measured input latency.
+
 ---
 
 ## 5 CNC Hardware Skins
