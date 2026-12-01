@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="app/src/main/res/drawable/img_c0nx0le_hero.jpg" alt="C0nX0le by TTox.Tech — Flagship CNC Android PC Gaming Controller" width="100%" style="max-width: 900px; border-radius: 16px;" />
+<img src="docs/brand/readme-banner.png" alt="C0nX0le by TTox.Tech — Android PC Gaming Controller" width="100%" style="max-width: 900px;" />
 
 <br />
 <br />
 
-# C 0 n X 0 l e
+# C0nX0le
 
 ### Precision CNC Android Gaming Controller & Glass Trackpad for PC, Linux & Bluetooth HID
 
@@ -14,19 +14,19 @@
 <br />
 
 <a href="https://github.com/TTox-Tech/C0nX0le/releases/latest">
-  <img src="https://img.shields.io/badge/DOWNLOAD%20APK-v1.3.0%20LATEST-00F0FF?style=for-the-badge&logo=android&logoColor=081018" alt="Download Latest APK" />
+  <img src="https://img.shields.io/badge/DOWNLOAD%20APK-v1.3.0%20LATEST-B5F45A?style=for-the-badge&logo=android&logoColor=141815&labelColor=141815" alt="Download Latest APK" />
 </a>
 <a href="https://github.com/TTox-Tech/C0nX0le/actions">
-  <img src="https://img.shields.io/badge/CI%20%26%20TESTS-PASSING-00E5A0?style=for-the-badge&logo=githubactions&logoColor=081018" alt="CI Status" />
+  <img src="https://github.com/TTox-Tech/C0nX0le/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" />
 </a>
 <a href="docs/PROTOCOL.md">
-  <img src="https://img.shields.io/badge/SECURITY-HMAC--SHA256-7F52FF?style=for-the-badge&logo=shield&logoColor=white" alt="HMAC-SHA256 Security" />
+  <img src="https://img.shields.io/badge/SECURITY-HMAC--SHA256-26312B?style=for-the-badge&logo=shield&logoColor=EDF0E6" alt="HMAC-SHA256 Security" />
 </a>
 <a href="SECURITY.md">
-  <img src="https://img.shields.io/badge/ADS%20%26%20TRACKERS-ZERO-111827?style=for-the-badge" alt="Zero Telemetry" />
+  <img src="https://img.shields.io/badge/ADS%20%26%20TRACKERS-ZERO-26312B?style=for-the-badge" alt="Zero Telemetry" />
 </a>
 <a href="https://www.ttox.tech">
-  <img src="https://img.shields.io/badge/PUBLISHER-TTox.Tech-0EA5E9?style=for-the-badge" alt="TTox.Tech" />
+  <img src="https://img.shields.io/badge/PUBLISHER-TTox.Tech-141815?style=for-the-badge" alt="TTox.Tech" />
 </a>
 
 <br />
@@ -116,6 +116,16 @@ Copy the printed `c0nx0le://...` pairing URI into **Hub → PASTE PAIR URI** (or
 ### Option C — Emulators (`Cemu` / `Dolphin` / `Ryujinx` / `DS4Windows`)
 Select **Hub → Cemuhook DSU (`:26760`)**, tap **ESTABLISH DSU LINK**, and point your emulator's DSU client to your phone's LAN IP on port `26760`.
 
+### Tested on
+
+Field reports from real hardware. Anything not listed here has not been verified yet.
+
+| Phones | Transport | Host | Result |
+| :--- | :--- | :--- | :--- |
+| Xiaomi, Redmi, Poco, Oppo, Vivo | Bluetooth Classic HID | CachyOS + Steam | Pairs with no PC software; buttons, sticks and trackpad mouse work in game (racing / drift title) |
+
+Not yet verified: Windows outside Steam, macOS, Steam Deck, Samsung and Pixel phones, measured input latency.
+
 ---
 
 ## 5 CNC Hardware Skins
@@ -124,7 +134,7 @@ Switch aesthetics live from **Command Hub** or the in-game **Tactical Command De
 
 | Skin Profile | Visual Identity | Best For |
 | :--- | :--- | :--- |
-| **`TACTICAL_CARBON`** | Forged carbon faceplate, brushed titanium rings, cyan plasma trim (`#00F0FF`) | Default flagship esports cockpit |
+| **`TACTICAL_CARBON`** (Graphite Volt) | Graphite deck, chassis-green surfaces, Volt accent (`#B5F45A`) — the C0nX0le brand skin | Default |
 | **`XBOX_VELOCITY`** | Matte obsidian anodized shell, emerald pulse accent (`#10E860`), `A/B/X/Y` domes | PC Xbox XInput / Game Pass |
 | **`PLAYSTATION_PULSE`** | Ceramic obsidian trim, cobalt lightbar (`#2979FF`), vector `△ ○ ✕ □` glyphs | DualSense / DS4 / Emulators |
 | **`OLED_STEALTH`** | Pure `#000000` unlit pixel bypass, dim stealth HUD, sub-pixel burn-in drift | Dark-room AMOLED marathons |
@@ -285,6 +295,7 @@ gradle :app:assembleRelease --no-daemon
 | :--- | :--- |
 | **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** | `HandlerThread` concurrency, DSP math formulas, 5-tier LRA haptics & dual-posture UI architecture |
 | **[`docs/PROTOCOL.md`](docs/PROTOCOL.md)** | Byte-exact specs for 40B UDP+HMAC-SHA256, PC rumble, Cemuhook DSU v1001 & Bluetooth HID |
+| **[`docs/brand/`](docs/brand/README.md)** | Brand identity: Cross mark, wordmark, colours, app icon rules and source files |
 | **[`DEVPLAN.md`](DEVPLAN.md)** | Master engineering roadmap, HCI citations & Google Play release checklist |
 | **[`STATE.md`](STATE.md)** | Living project statefile tracking verified test counts, build health & release artifacts |
 | **[`SECURITY.md`](SECURITY.md)** | Zero-telemetry pledge, LAN HMAC-SHA256 threat model & disclosure policy |

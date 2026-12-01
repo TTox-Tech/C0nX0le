@@ -61,13 +61,13 @@ data class C0nX0leExtendedColors(
 
 val LocalC0nX0leColors = staticCompositionLocalOf {
     C0nX0leExtendedColors(
-        chassisGlow = Color(0xFF00D8F5),
-        bezelHairline = Color(0xFF232B3A),
+        chassisGlow = Color(0xFFB5F45A),
+        bezelHairline = Color(0xFF2A332D),
         specularTop = Color(0x28FFFFFF),
-        recessedWell = Color(0xFF06080B),
-        readyStatus = Color(0xFF22D85A),
+        recessedWell = Color(0xFF0B0E0C),
+        readyStatus = Color(0xFFB5F45A),
         fallbackStatus = Color(0xFFF5A623),
-        unsupportedSurface = Color(0xFF10131B),
+        unsupportedSurface = Color(0xFF151A17),
         faceSouth = Color(0xFF2CE64B),
         faceEast = Color(0xFFFF3B5C),
         faceWest = Color(0xFF2E9BFF),
@@ -75,13 +75,13 @@ val LocalC0nX0leColors = staticCompositionLocalOf {
     )
 }
 
-// 4-Tier Obsidian-Titanium Hierarchy:
-// Tier 0 (Chassis Recess): #06080B -> Tier 1 (Deck): #0D1016 -> Tier 2 (Instrument): #141923 -> Tier 3 (Control): #1C2331
+// C0nX0le brand scheme (default skin): Graphite ground, Volt as the single accent, Chalk type, Alloy secondary type.
+// Tier 0 (Recess): #0B0E0C -> Tier 1 (Deck): #111512 -> Tier 2 (Graphite): #141815 -> Tier 3 (Chassis): #26312B
 private val TacticalCarbonScheme = darkColorScheme(
-    primary = Color(0xFF00D8F5),
-    onPrimary = Color(0xFF001C22),
-    primaryContainer = Color(0xFF092A34),
-    onPrimaryContainer = Color(0xFFB5F6FF),
+    primary = Color(0xFFB5F45A),
+    onPrimary = Color(0xFF141815),
+    primaryContainer = Color(0xFF26381A),
+    onPrimaryContainer = Color(0xFFDDFBB0),
     secondary = Color(0xFFF5A623),
     onSecondary = Color(0xFF241600),
     secondaryContainer = Color(0xFF332308),
@@ -90,19 +90,19 @@ private val TacticalCarbonScheme = darkColorScheme(
     onTertiary = Color(0xFF2A0009),
     tertiaryContainer = Color(0xFF3B1019),
     onTertiaryContainer = Color(0xFFFFB8C6),
-    background = Color(0xFF06080B),
-    onBackground = Color(0xFFEDF2F7),
-    surface = Color(0xFF0D1016),
-    onSurface = Color(0xFFEDF2F7),
-    surfaceVariant = Color(0xFF171D28),
-    onSurfaceVariant = Color(0xFF8B98AE),
-    surfaceContainerLowest = Color(0xFF06080B),
-    surfaceContainerLow = Color(0xFF0D1016),
-    surfaceContainer = Color(0xFF111620),
-    surfaceContainerHigh = Color(0xFF161C28),
-    surfaceContainerHighest = Color(0xFF1E2635),
-    outline = Color(0xFF2D3748),
-    outlineVariant = Color(0xFF1E2533),
+    background = Color(0xFF0B0E0C),
+    onBackground = Color(0xFFEDF0E6),
+    surface = Color(0xFF111512),
+    onSurface = Color(0xFFEDF0E6),
+    surfaceVariant = Color(0xFF1C231F),
+    onSurfaceVariant = Color(0xFFA8B3A2),
+    surfaceContainerLowest = Color(0xFF0B0E0C),
+    surfaceContainerLow = Color(0xFF111512),
+    surfaceContainer = Color(0xFF141815),
+    surfaceContainerHigh = Color(0xFF1A201C),
+    surfaceContainerHighest = Color(0xFF26312B),
+    outline = Color(0xFF2F3A33),
+    outlineVariant = Color(0xFF212923),
     error = Color(0xFFFF4D6D),
     onError = Color(0xFF2A000A)
 )
@@ -335,13 +335,13 @@ fun C0nX0leTheme(
 
     val extended = when (skin) {
         ControllerSkin.TACTICAL_CARBON -> C0nX0leExtendedColors(
-            chassisGlow = Color(0xFF00D8F5),
-            bezelHairline = Color(0xFF232B3A),
+            chassisGlow = Color(0xFFB5F45A),
+            bezelHairline = Color(0xFF2A332D),
             specularTop = Color(0x26FFFFFF),
-            recessedWell = Color(0xFF06080B),
-            readyStatus = Color(0xFF22D85A),
+            recessedWell = Color(0xFF0B0E0C),
+            readyStatus = Color(0xFFB5F45A),
             fallbackStatus = Color(0xFFF5A623),
-            unsupportedSurface = Color(0xFF10131B),
+            unsupportedSurface = Color(0xFF151A17),
             faceSouth = Color(0xFF2CE64B),
             faceEast = Color(0xFFFF3B5C),
             faceWest = Color(0xFF2E9BFF),
