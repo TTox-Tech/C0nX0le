@@ -23,3 +23,10 @@ Refinement of the Twin Stick symbol and wordmark. Full guide: [`Twin-Stick-brand
 - `source/` — the geometry generator. `python3 source/export.py docs/brand` regenerates every SVG; tune `SLANT`, `S`, `R_BIG`, `R_SM` and `DOT` in `source/gen.py`.
 
 Palette: Graphite `#141815` · Volt `#B5F45A` · Chalk `#EDF0E6` · Chassis `#26312B` · Alloy `#A8B3A2`.
+
+## Variants (exploration)
+
+Two more expressive directions on the same geometry, in [`variants/Twin-Stick-variants.pdf`](variants/Twin-Stick-variants.pdf):
+
+- **01 Linked**: the two wells are woven over–under, keeping the 180° symmetry; the wordmark X is woven the same way. `source/variants.py → linked()`
+- **02 Machined**: an inline groove cut like a turned bezel, broken at the travel corner, with a grooved stick cap. Below 48 px use the solid v2 symbol. `source/variants.py → machined()`

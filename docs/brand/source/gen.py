@@ -48,12 +48,17 @@ def glyph_0(x):
 def glyph_n(x):
     W=88; y=CAP-XH
     outer=rrect(x,y,W,XH,R_SM,R_BIG-4,0,0)
-    inner=rrect(x+S,y+S,W-2*S,XH,3,R_BIG-4-S,0,0)
-    return W,(f'<path fill-rule="evenodd" d="{outer} {inner}"/>',None)
-def glyph_X(x):
+    inner=rrect(x+S,y+S,W-2*S,XH,3,R_BIG-4-S,0,0)   # counter, cut out with a mask
+    return W,(f'<path d="{outer}"/>',f'<path d="{inner}"/>')
+def glyph_X(x, weave=False, pid="x"):
     W=104; sw=S*1.1
-    return W,(f'<g stroke-width="{sw}" stroke="currentColor"><line x1="{x-8}" y1="{-12}" x2="{x+W+8}" y2="{CAP+12}"/>'
-              f'<line x1="{x+W+8}" y1="{-12}" x2="{x-8}" y2="{CAP+12}"/></g>', 'CLIP')
+    a=f'x1="{x-8}" y1="{-12}" x2="{x+W+8}" y2="{CAP+12}"'   # the \ stroke
+    b=f'x1="{x+W+8}" y1="{-12}" x2="{x-8}" y2="{CAP+12}"'   # the / stroke
+    if not weave:
+        return W,(f'<g stroke-width="{sw}" stroke="currentColor"><line {a}/><line {b}/></g>', 'CLIP')
+    m=(f'<mask id="{pid}xw" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2400" height="600">'
+       f'<rect x="-200" y="-200" width="2400" height="600" fill="#fff"/><line {a} stroke="#000" stroke-width="{sw+12}"/></mask>')
+    return W,(f'{m}<g stroke-width="{sw}" stroke="currentColor"><line {b} mask="url(#{pid}xw)"/><line {a}/></g>', 'CLIP')
 def glyph_l(x):
     W=S+16
     return W,(f'<path d="{rrect(x,0,S,CAP,R_SM,R_SM,0,0)} {rrect(x,CAP-S,W,S,0,0,R_SM,R_SM)}"/>',None)
@@ -64,12 +69,15 @@ def glyph_e(x):
     return W,(f'<path fill-rule="evenodd" d="{ring}"/><path d="{bar}"/>',
               f'<rect x="{x+W/2+4}" y="{y+XH/2+S/2-2}" width="{W}" height="{XH/2-S/2-S+6}"/>')
 
-def wordmark(fill, dotfill, pid='w'):
+def wordmark(fill, dotfill, pid='w', style='plain'):
     seq=[glyph_C,glyph_0,glyph_n,glyph_X,glyph_0,glyph_l,glyph_e]
     GAPS=[16,14,10,10,14,8]  # optical spacing
     x=0; parts=[]; defs=[]; zero_centers=[]
     for i,gf in enumerate(seq):
-        w,(shape,cut)=gf(x)
+        w,(shape,cut)=gf(x, weave=(style=='linked'), pid=pid) if gf is glyph_X else gf(x)
+        if gf is glyph_0 and style=='machined':
+            o=S/2; ip=rrect(x+o,o,w-2*o,CAP-2*o,R_BIG-o,2,R_BIG-o,2)
+            cut=f'<path d="{ip}" fill="none" stroke="#000" stroke-width="3.2"/>'
         if gf is glyph_0: zero_centers.append((x+w/2, CAP/2, len(zero_centers)))
         if cut=='CLIP':
             cid=f"{pid}c{i}"; defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="0" width="{w}" height="{CAP}"/></clipPath>')
@@ -85,7 +93,10 @@ def wordmark(fill, dotfill, pid='w'):
     dx,dy,r=DOT
     for cx,cy,k in zero_centers:
         px,py=(cx-dx,cy+dy) if k==0 else (cx+dx,cy-dy)
-        X,Y=sk(px,py,CAP); body+=f'<circle cx="{X:.2f}" cy="{Y}" r="{r}" fill="{dotfill}"/>'
+        X,Y=sk(px,py,CAP)
+        if style=='machined':
+            body+=f'<circle cx="{X:.2f}" cy="{Y}" r="{r-2}" fill="{dotfill}"/><circle cx="{X:.2f}" cy="{Y}" r="{r+2.2}" fill="none" stroke="{dotfill}" stroke-width="2"/>'
+        else: body+=f'<circle cx="{X:.2f}" cy="{Y}" r="{r}" fill="{dotfill}"/>'
     return body, total+T*CAP, CAP
 
 def svg(inner,w,h,pad=0,bg=None):
